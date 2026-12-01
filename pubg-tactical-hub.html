@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PUBG Tactical Hub | Salas Secretas, Parches y Armamento</title>
+  <style>
+    :root {
+      --bg-dark: #0f1115;
+      --bg-card: #181b22;
+      --bg-hover: #222731;
+      --accent: #f2a900;
+      --accent-hover: #ffbe26;
+      --text-main: #f0f2f5;
+      --text-muted: #9aa0ab;
+      --border: #2c313c;
+      --danger: #e04f5f;
+      --info: #3b82f6;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(180deg, #1a1e26 0%, var(--bg-dark) 100%);
+      border-bottom: 2px solid var(--accent);
+      padding: 2rem 1rem;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    header p {
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+      font-size: 0.95rem;
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background-color: #14171d;
+      padding: 1rem;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 0.7rem 1.4rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #000;
+      border-color: var(--accent);
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    .section {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      font-size: 1.6rem;
+      text-transform: uppercase;
+      border-left: 4px solid var(--accent);
+      padding-left: 0.8rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .map-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .map-btn {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .map-btn.active, .map-btn:hover {
+      background: var(--accent);
+      color: #000;
+      border-color: var(--accent);
+    }
+
+    .map-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 850px) {
+      .map-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .radar-box {
+      background: #12161c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .radar-canvas {
+      width: 100%;
+      max-width: 460px;
+      aspect-ratio: 1 / 1;
+      background-color: #161d24;
+      background-image: 
+        linear-gradient(to right, rgba(242, 169, 0, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(242, 169, 0, 0.12) 1px, transparent 1px);
+      background-size: 12.5% 12.5%;
+      border: 2px solid var(--accent);
+      position: relative;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .grid-label {
+      position: absolute;
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.35);
+      pointer-events: none;
+    }
+
+    .pin {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      background: var(--accent);
+      border: 2px solid #000;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      box-shadow: 0 0 10px var(--accent);
+      transition: transform 0.2s;
+    }
+
+    .pin:hover {
+      transform: translate(-50%, -50%) scale(1.4);
+      z-index: 10;
+    }
+
+    .pin::after {
+      content: attr(data-name);
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.9);
+      color: var(--accent);
+      padding: 2px 6px;
+      font-size: 0.72rem;
+      white-space: nowrap;
+      border-radius: 3px;
+      border: 1px solid var(--accent);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s;
+    }
+
+    .pin:hover::after {
+      opacity: 1;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.3rem;
+      margin-bottom: 1rem;
+    }
+
+    .card h3 {
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+      font-size: 1.2rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 4px;
+      text-transform: uppercase;
+      margin-right: 0.4rem;
+    }
+
+    .badge-key { background: rgba(242, 169, 0, 0.2); color: var(--accent); border: 1px solid var(--accent); }
+    .badge-new { background: rgba(16, 185, 129, 0.2); color: var(--success); border: 1px solid var(--success); }
+    .badge-info { background: rgba(59, 130, 246, 0.2); color: var(--info); border: 1px solid var(--info); }
+
+    .coord-list {
+      list-style: none;
+      margin-top: 0.8rem;
+    }
+
+    .coord-list li {
+      padding: 0.6rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.92rem;
+    }
+
+    .coord-list li:last-child { border-bottom: none; }
+
+    .grid-tag {
+      background: #282e3b;
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-weight: bold;
+    }
+
+    .weapons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .weapon-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.2rem;
+      border-top: 3px solid var(--accent);
+    }
+
+    .weapon-card h4 {
+      font-size: 1.15rem;
+      color: var(--text-main);
+      margin-bottom: 0.3rem;
+    }
+
+    .weapon-type {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      margin-bottom: 0.8rem;
+      display: block;
+    }
+
+    .att-list {
+      list-style: none;
+      font-size: 0.9rem;
+    }
+
+    .att-list li {
+      margin-bottom: 0.4rem;
+      padding-left: 1rem;
+      position: relative;
+    }
+
+    .att-list li::before {
+      content: "▸";
+      color: var(--accent);
+      position: absolute;
+      left: 0;
+    }
+
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.2rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>PUBG: BATTLEGROUNDS — TACTICAL HUB</h1>
+    <p>Guía interactiva de Salas Secretas, Historial de Parches 2026, Armamento y Estrategia</p>
+  </header>
+
+  <nav>
+    <button class="tab-btn active" onclick="openTab(event, 'tab-secret')">🔑 Mapas & Salas Secretas</button>
+    <button class="tab-btn" onclick="openTab(event, 'tab-patches')">🔄 Actualizaciones (Parches)</button>
+    <button class="tab-btn" onclick="openTab(event, 'tab-weapons')">🔫 Armado de Armas (Meta)</button>
+    <button class="tab-btn" onclick="openTab(event, 'tab-tips')">🧠 Estrategia y Consejos</button>
+  </nav>
+
+  <main>
+    <section id="tab-secret" class="section active">
+      <h2>Ubicación de Salas Secretas y Llaves</h2>
+      <p style="color: var(--text-muted); margin-bottom: 1rem;">
+        Seleccioná un mapa para ver qué llave necesitás, cómo entrar y las coordenadas aproximadas de las salas con botín Nivel 3 y armas de Drop.
+      </p>
+
+      <div class="map-selector" id="map-buttons"></div>
+
+      <div class="map-layout">
+        <div class="radar-box">
+          <div style="margin-bottom: 0.6rem; font-weight: bold; color: var(--accent);" id="radar-title">RADAR TÁCTICO: ERANGEL</div>
+          <div class="radar-canvas" id="radar-canvas"></div>
+          <small style="color: var(--text-muted); margin-top: 0.6rem;">Pasá el mouse sobre los puntos dorados para ver la zona.</small>
+        </div>
+
+        <div class="card" id="map-details"></div>
+      </div>
+    </section>
+
+    <section id="tab-patches" class="section">
+      <h2>Últimas Actualizaciones de PUBG (2026)</h2>
+
+      <div class="card">
+        <span class="badge badge-new">ÚLTIMO PARCHE</span> <span class="badge badge-info">DICIEMBRE 2026</span>
+        <h3>Actualización 44.2 — Modo Demolición y Ballesta de Repetición</h3>
+        <ul class="att-list" style="margin-top: 0.8rem;">
+          <li><strong>Nuevo Modo Arcade — Demolición (5v5):</strong> Combate táctico por rondas con colocación y desactivación de bombas.</li>
+          <li><strong>Nueva Arma — Ballesta de Repetición (Repeating Crossbow):</strong> Disponible en todos los mapas como loot mundial. Carga hasta <strong>7 virotes</strong> a la vez y dispara cada 0.75 segundos. Acepta culata táctica y miras hasta 6x.</li>
+          <li><strong>Buff a la Ballesta Clásica:</strong> Aumentó la velocidad del virote y se redujo su tiempo de recarga base (se eliminó el accesorio carcaj).</li>
+          <li><strong>Weapon Vault (Bóveda de Armas):</strong> Nuevo sistema gratuito en el Centro de Eventos para desbloquear skins progresivas/veteranas (arranca con la <em>Mk14 Hunter's Nocturne</em>) completando misiones.</li>
+          <li><strong>Colaboración THE SQUAD feat. IVE & Mejoras UI:</strong> Colores de fondo según rareza en las ranuras de inventario y nuevas medallas de maestría.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-info">NOVIEMBRE 2026</span>
+        <h3>Actualización 44.1 — Temporada Ranked 44 y Balance de Vehículos</h3>
+        <ul class="att-list" style="margin-top: 0.8rem;">
+          <li><strong>Fin de rotación meta LMG:</strong> Se restauró el balance previo de ametralladoras ligeras.</li>
+          <li><strong>Vehículos:</strong> Ajustes en la durabilidad general y mejoras en la capacidad/gestión de baúles (trunks).</li>
+          <li><strong>Ranked Temporada 44:</strong> Inicio de nueva temporada competitiva y entrega de recompensas de la T43.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-info">MAYO - OCTUBRE 2026</span>
+        <h3>Parches 41.2 a 43.2 — Cámaras de Miramar y Rediseño de Rondo</h3>
+        <ul class="att-list" style="margin-top: 0.8rem;">
+          <li><strong>Actualización 41.2 (Miramar):</strong> Se añadieron cámaras secretas dentro de las minas de carbón abandonadas (requieren romper barrera y usar Llave de Cámara Secreta).</li>
+          <li><strong>Actualización 42.x (Rondo):</strong> Modificaciones en zonas verdes, rutas más directas y ajustes en la velocidad de la Zona Azul.</li>
+          <li><strong>Actualización 43.2 (Consolas):</strong> Nuevos esquemas de controles simplificados (<em>PUBG Standard</em> y <em>Shooter Standard</em>).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="tab-weapons" class="section">
+      <h2>Cómo Armar Cada Arma (Mejores Accesorios)</h2>
+      <p style="color: var(--text-muted); margin-bottom: 1.2rem;">
+        Configuración recomendada para controlar el retroceso vertical/horizontal y maximizar el daño en combate real.
+      </p>
+
+      <div class="weapons-grid">
+        <div class="weapon-card">
+          <h4>Beryl M762</h4>
+          <span class="weapon-type">Rifle de Asalto (7.62mm) • Corta/Media Distancia</span>
+          <ul class="att-list">
+            <li><strong>Boca:</strong> Compensador (obligatorio para bajar el retroceso).</li>
+            <li><strong>Empuñadura:</strong> Vertical (controla la patada hacia arriba) o Media Empuñadura (si dominás el spray).</li>
+            <li><strong>Cargador:</strong> Rápido Extendido.</li>
+            <li><strong>Mira:</strong> Punto Rojo / Holográfica (o 3x para jugadores avanzados).</li>
+          </ul>
+        </div>
+
+        <div class="weapon-card">
+          <h4>M416 / AUG A3</h4>
+          <span class="weapon-type">Rifle de Asalto (5.56mm) • Versátil</span>
+          <ul class="att-list">
+            <li><strong>Boca:</strong> Compensador (o Freno de Boca para mayor estabilidad).</li>
+            <li><strong>Empuñadura:</strong> Media Empuñadura (Half Grip) o Empuñadura Angular para reducir vibración horizontal.</li>
+            <li><strong>Culata:</strong> Culata Táctica (en M416).</li>
+            <li><strong>Mira:</strong> Punto Rojo para cerca / Mira 3x o 4x para sprays a media distancia.</li>
+          </ul>
+        </div>
+
+        <div class="weapon-card">
+          <h4>Mk12 / Mini14</h4>
+          <span class="weapon-type">DMR / Tirador Designado (5.56mm) • Media/Larga</span>
+          <ul class="att-list">
+            <li><strong>Boca:</strong> Compensador de DMR o Supresor (para no revelar posición).</li>
+            <li><strong>Empuñadura (Mk12):</strong> Empuñadura Ligera (Lightweight) — reduce muchísimo el retroceso al disparar rápido tiro a tiro.</li>
+            <li><strong>Cargador:</strong> Rápido Extendido.</li>
+            <li><strong>Mira:</strong> 6x (ajustada a 3x) o 4x.</li>
+          </ul>
+        </div>
+
+        <div class="weapon-card">
+          <h4>Dragunov / SLR / SKS</h4>
+          <span class="weapon-type">DMR Pesado (7.62mm) • Alto Daño</span>
+          <ul class="att-list">
+            <li><strong>Boca:</strong> Compensador de Francotirador (clave en SLR/Dragunov).</li>
+            <li><strong>Empuñadura (SKS):</strong> Empuñadura Ligera (Lightweight).</li>
+            <li><strong>Culata:</strong> Almohadilla (Cheek Pad) para reducir el balanceo y recuperar mira más rápido.</li>
+            <li><strong>Mira:</strong> 6x o 8x.</li>
+          </ul>
+        </div>
+
+        <div class="weapon-card">
+          <h4>Kar98k / M24</h4>
+          <span class="weapon-type">Francotirador de Cerrojo (7.62mm) • Larga Distancia</span>
+          <ul class="att-list">
+            <li><strong>Boca:</strong> Supresor (silenciador) o Apagallamas (oculta el fogonazo).</li>
+            <li><strong>Culata:</strong> Carrillera (Cheek Pad) o Canana de balas (Bullet Loops en Kar98k para recarga más rápida).</li>
+            <li><strong>Mira:</strong> 8x o 6x.</li>
+          </ul>
+        </div>
+
+        <div class="weapon-card">
+          <h4>JS9 / MP5K / Vector</h4>
+          <span class="weapon-type">Subfusil (SMG - 9mm) • Combate Urbano (CQC)</span>
+          <ul class="att-list">
+            <li><strong>Boca:</strong> Compensador o Supresor.</li>
+            <li><strong>Empuñadura:</strong> Láser (para disparar desde la cadera sin apuntar en casas) o Vertical.</li>
+            <li><strong>Cargador:</strong> Rápido Extendido (vital en Vector).</li>
+            <li><strong>Culata:</strong> Culata Pesada / Táctica.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-tips" class="section">
+      <h2>Consejos Pro, Inventario y Estrategia</h2>
+
+      <div class="tips-grid">
+        <div class="card">
+          <h3>🎒 Inventario Ideal (Mochila Nv. 2/3)</h3>
+          <ul class="att-list">
+            <li><strong>Munición:</strong> 150–180 balas para tu AR principal y 30–40 para Sniper (o 80-100 si llevás DMR). No cargues 300 balas al vicio.</li>
+            <li><strong>Curaciones:</strong> 3 Botiquines (First Aid), 5 Vendas, 2 Analgésicos y 4-5 Bebidas Energéticas.</li>
+            <li><strong>Utilidad (Vital):</strong> Mínimo <strong>4 Granadas de Humo</strong> (para revivir o cruzar abierto), 2 Fragmentación y 1 Molotov/Aturdidora.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>🎯 Mecánicas de Combate</h3>
+          <ul class="att-list">
+            <li><strong>Inclinarse (Q / E):</strong> Nunca asomes el cuerpo entero. Usá Q y E alternando lados para no ser un blanco predecible.</li>
+            <li><strong>Agacharse al disparar:</strong> Presionar <em>C</em> justo antes de hacer un spray con AR reduce el retroceso casi un 20%.</li>
+            <li><strong>Boost al 100%:</strong> En los últimos 3 círculos mantené la barra naranja llena: te da velocidad extra de movimiento y regeneración constante.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>🗺️ Rotación y Posicionamiento</h3>
+          <ul class="att-list">
+            <li><strong>Conseguí auto rápido:</strong> En mapas 8x8 (Erangel, Miramar, Taego, Rondo) tener vehículo es obligatorio para rotar al centro de zona temprano.</li>
+            <li><strong>Control de altura (High Ground):</strong> Quien domina la cima de la colina tiene cobertura natural y ángulo limpio sobre los que suben.</li>
+            <li><strong>No dispares sin cobertura:</strong> Si ves un enemigo lejos pero estás en campo abierto sin piedras ni árboles, primero buscá cobertura y recién ahí dispará.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>⚙️ Configuración Recomendada</h3>
+          <ul class="att-list">
+            <li><strong>Sensibilidad Vertical:</strong> Subila a <strong>1.15 - 1.25</strong> en ajustes para que bajar el mouse al controlar el recoil sea mucho más fácil.</li>
+            <li><strong>Teclas separadas:</strong> Asigná <em>Saltar (Jump)</em> y <em>Trepar (Vault)</em> a teclas distintas para no trepar una ventana sin querer cuando querés saltar disparando.</li>
+            <li><strong>Brillo y Efectos:</strong> Bajá sombras y follaje al mínimo para detectar enemigos acostados en el pasto con mayor claridad.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    PUBG Tactical Hub • Guía comunitaria actualizada a Diciembre 2026 • Versión Offline Autónoma.
+  </footer>
+
+  <script>
+    const mapsData = {
+      erangel: {
+        name: "Erangel (8x8)",
+        keyType: "Llave de Sótano Secreto (Secret Basement Key)",
+        howToEnter: "Aparece aleatoriamente en el suelo o rompiendo vasijas brillantes. Buscá casetas pequeñas con tablas de madera marcadas con una 'X' roja en el piso: rompelas disparando o con granadas y bajá la escalera.",
+        loot: "Casco y Chaleco Nv. 3, armas de Drop (AWM, Groza, Mk14), Kit de Respuesta Crítica y globo de extracción.",
+        spots: [
+          { name: "Norte de Georgopol (Bosque)", grid: "B2", x: 22, y: 24 },
+          { name: "Este de Severny", grid: "E1", x: 58, y: 14 },
+          { name: "Oeste de Stalber", grid: "F2", x: 66, y: 22 },
+          { name: "Norte de Rozhok", grid: "E3", x: 52, y: 36 },
+          { name: "Sur de Pochinki", grid: "D5", x: 46, y: 58 },
+          { name: "Oeste de Mylta Power", grid: "G5", x: 78, y: 56 },
+          { name: "Noroeste de Quarry", grid: "B6", x: 24, y: 68 },
+          { name: "Norte de Sosnovka Base", grid: "E7", x: 54, y: 78 },
+          { name: "Este de Novorepnoye", grid: "G7", x: 80, y: 82 }
+        ]
+      },
+      miramar: {
+        name: "Miramar (8x8)",
+        keyType: "Llave de Cámara Secreta (Secret Room Key)",
+        howToEnter: "Agregadas en 2026: se encuentran dentro de las minas de carbón abandonadas. Debés destruir la barrera marcada en la entrada de la mina y luego abrir la puerta blindada con la llave.",
+        loot: "Equipamiento Nivel 3 completo, rifles de francotirador de alto calibre, miras 8x y botiquines.",
+        spots: [
+          { name: "Mina Norte de Alcantara", grid: "B2", x: 18, y: 20 },
+          { name: "Mina Oeste de La Cobreria", grid: "C2", x: 32, y: 22 },
+          { name: "Mina Este de Cruz del Valle", grid: "F2", x: 70, y: 25 },
+          { name: "Mina Sur de El Pozo", grid: "B4", x: 24, y: 48 },
+          { name: "Mina Central (Pecado/San Martín)", grid: "D4", x: 48, y: 46 },
+          { name: "Mina Noreste de Impala", grid: "G5", x: 82, y: 58 },
+          { name: "Mina Norte de Chumacera", grid: "C6", x: 35, y: 68 },
+          { name: "Mina Oeste de Los Leones", grid: "E6", x: 56, y: 72 }
+        ]
+      },
+      taego: {
+        name: "Taego (8x8)",
+        keyType: "Llave Secreta (Secret Key)",
+        howToEnter: "Existen alrededor de 14 salas fijas. Se reconocen fácilmente por ser edificios bajos con techo de chapa azul cubierto por una gran lona blanca.",
+        loot: "Armas de caja de suministros (Crate weapons), múltiples desfibriladores (AED), miras 6x/8x y paracaídas de emergencia.",
+        spots: [
+          { name: "Norte de Haepo", grid: "B2", x: 20, y: 18 },
+          { name: "Noroeste de Go Dok", grid: "D1", x: 45, y: 15 },
+          { name: "Oeste de Yong Cheon", grid: "F2", x: 68, y: 22 },
+          { name: "Norte de Palace", grid: "D3", x: 48, y: 34 },
+          { name: "Oeste de Airport", grid: "B5", x: 22, y: 56 },
+          { name: "Centro-Sur (Ho San)", grid: "E5", x: 55, y: 58 },
+          { name: "Sur de Buk San Sa", grid: "G5", x: 78, y: 60 },
+          { name: "Norte de Kang Neung", grid: "F7", x: 68, y: 80 },
+          { name: "Suroeste (Song Am)", grid: "C7", x: 32, y: 82 }
+        ]
+      },
+      vikendi: {
+        name: "Vikendi (8x8)",
+        keyType: "Tarjeta de Seguridad (Security Keycard) + Palanca (Crowbar)",
+        howToEnter: "1) Salas de Seguridad: requieren Tarjeta Azul (se consiguen fácil en cajas amarillas dentro de los Lab Camps). 2) Cuevas de Osos: hay que matar o esquivar a los osos. 3) Edificios cerrados: se abren con Palanca.",
+        loot: "Cajas de suministros dentro de Cuevas de Osos, equipo Nv. 3, miras térmicas/8x y Kits de Respuesta Crítica.",
+        spots: [
+          { name: "Cueva de Oso Norte (Kranik)", grid: "D1", x: 46, y: 15 },
+          { name: "Sala Seguridad Dinoland", grid: "C4", x: 35, y: 45 },
+          { name: "Lab Camp Central (Train Station)", grid: "E4", x: 54, y: 48 },
+          { name: "Cueva de Oso Este (Cosmodrome)", grid: "G3", x: 80, y: 35 },
+          { name: "Sala Seguridad Castle", grid: "D5", x: 45, y: 58 },
+          { name: "Cueva de Oso Sur (Winery)", grid: "C7", x: 32, y: 80 },
+          { name: "Sala Seguridad Peshkova", grid: "F6", x: 72, y: 72 }
+        ]
+      },
+      deston: {
+        name: "Deston (8x8)",
+        keyType: "Tarjeta de Seguridad (Security Keycard)",
+        howToEnter: "Las tarjetas aparecen como loot común en edificios. Se usan en puertas de seguridad azules ubicadas en rascacielos de Ripton, puestos policiales y torres de antenas.",
+        loot: "Armas de Drop, trajes Ghillie, equipo Nivel 3 y drones/equipamiento táctico.",
+        spots: [
+          { name: "Rascacielos Centro Ripton", grid: "F2", x: 72, y: 22 },
+          { name: "Torre Norte (El Koro)", grid: "C2", x: 32, y: 24 },
+          { name: "Estación Policía Lodge", grid: "D4", x: 48, y: 46 },
+          { name: "Planta Hidroeléctrica", grid: "B5", x: 22, y: 58 },
+          { name: "Búnker Barclift", grid: "F5", x: 74, y: 62 },
+          { name: "Torre Sur (Buxton)", grid: "D7", x: 45, y: 82 }
+        ]
+      },
+      rondo: {
+        name: "Rondo (8x8)",
+        keyType: "Llave de Sala Secreta (Secret Room Key)",
+        howToEnter: "Al usar la llave en una de las puertas de la sala secreta, se desbloquean simultáneamente las 4 puertas del recinto. También podés conseguir lingotes de oro para los Mercados.",
+        loot: "Botín Nivel 3, armas especiales, lingotes de oro y suministros médicos avanzados.",
+        spots: [
+          { name: "Norte de Jadena City", grid: "F2", x: 72, y: 20 },
+          { name: "Oeste de Stadium", grid: "C2", x: 30, y: 24 },
+          { name: "Centro (Yu Lin)", grid: "D4", x: 48, y: 46 },
+          { name: "Este de Tin Long Garden", grid: "G4", x: 82, y: 48 },
+          { name: "Sur de Bamboo", grid: "C6", x: 32, y: 72 },
+          { name: "Norte de Mey Ran", grid: "F7", x: 70, y: 80 }
+        ]
+      }
+    };
+
+    function openTab(evt, tabId) {
+      document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      evt.currentTarget.classList.add('active');
+    }
+
+    function renderMapButtons() {
+      const container = document.getElementById('map-buttons');
+      Object.keys(mapsData).forEach((key, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'map-btn' + (index === 0 ? ' active' : '');
+        btn.textContent = mapsData[key].name;
+        btn.onclick = () => selectMap(key, btn);
+        container.appendChild(btn);
+      });
+    }
+
+    function selectMap(mapKey, clickedBtn) {
+      document.querySelectorAll('.map-btn').forEach(b => b.classList.remove('active'));
+      if (clickedBtn) clickedBtn.classList.add('active');
+
+      const data = mapsData[mapKey];
+      document.getElementById('radar-title').textContent = `RADAR TÁCTICO: ${data.name.toUpperCase()}`;
+
+      const canvas = document.getElementById('radar-canvas');
+      canvas.innerHTML = '';
+
+      const cols = ['A','B','C','D','E','F','G','H'];
+      cols.forEach((letter, i) => {
+        const lbl = document.createElement('span');
+        lbl.className = 'grid-label';
+        lbl.textContent = letter;
+        lbl.style.top = '4px';
+        lbl.style.left = `${(i * 12.5) + 5}%`;
+        canvas.appendChild(lbl);
+      });
+
+      data.spots.forEach(spot => {
+        const pin = document.createElement('div');
+        pin.className = 'pin';
+        pin.style.left = `${spot.x}%`;
+        pin.style.top = `${spot.y}%`;
+        pin.setAttribute('data-name', `[${spot.grid}] ${spot.name}`);
+        canvas.appendChild(pin);
+      });
+
+      const details = document.getElementById('map-details');
+      details.innerHTML = `
+        <span class="badge badge-key">REQUISITO</span>
+        <h3>${data.name}</h3>
+        <p style="margin-bottom: 0.6rem;"><strong>Llave necesaria:</strong> ${data.keyType}</p>
+        <p style="margin-bottom: 0.6rem; color: var(--text-muted); font-size: 0.92rem;"><strong>Cómo entrar:</strong> ${data.howToEnter}</p>
+        <p style="margin-bottom: 0.8rem; color: var(--success); font-size: 0.92rem;"><strong>Botín garantizado:</strong> ${data.loot}</p>
+        <h4 style="font-size: 0.95rem; text-transform: uppercase; color: var(--accent); margin-top: 1rem;">Coordenadas de Salas:</h4>
+        <ul class="coord-list">
+          ${data.spots.map(s => `<li><span>${s.name}</span> <span class="grid-tag">Cuadrante ${s.grid}</span></li>`).join('')}
+        </ul>
+      `;
+    }
+
+    renderMapButtons();
+    selectMap('erangel');
+  </script>
+</body>
+</html>
