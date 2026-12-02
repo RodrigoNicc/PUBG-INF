@@ -165,24 +165,36 @@
 
     .radar-canvas {
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
       aspect-ratio: 1 / 1;
       background-color: #161d24;
-      background-image: 
-        linear-gradient(to right, rgba(242, 169, 0, 0.12) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(242, 169, 0, 0.12) 1px, transparent 1px);
-      background-size: 12.5% 12.5%;
+      background-size: cover;
+      background-position: center;
       border: 2px solid var(--accent);
       position: relative;
       border-radius: 4px;
       overflow: hidden;
     }
 
+    /* Superposición de cuadrícula 8x8 sobre la imagen del mapa */
+    .radar-grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+      background-size: 12.5% 12.5%;
+      pointer-events: none;
+    }
+
     .grid-label {
       position: absolute;
-      font-size: 0.65rem;
-      color: rgba(255,255,255,0.35);
+      font-size: 0.7rem;
+      font-weight: bold;
+      color: rgba(255, 255, 255, 0.75);
+      text-shadow: 0 1px 3px #000;
       pointer-events: none;
+      z-index: 2;
     }
 
     .pin {
@@ -194,27 +206,29 @@
       border-radius: 50%;
       transform: translate(-50%, -50%);
       cursor: pointer;
-      box-shadow: 0 0 10px var(--accent);
+      box-shadow: 0 0 10px #000, 0 0 8px var(--accent);
       transition: transform 0.2s;
+      z-index: 5;
     }
 
     .pin:hover {
-      transform: translate(-50%, -50%) scale(1.4);
+      transform: translate(-50%, -50%) scale(1.45);
       z-index: 10;
     }
 
     .pin::after {
       content: attr(data-name);
       position: absolute;
-      bottom: 20px;
+      bottom: 22px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.9);
+      background: rgba(0, 0, 0, 0.92);
       color: var(--accent);
-      padding: 2px 6px;
-      font-size: 0.72rem;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
       white-space: nowrap;
-      border-radius: 3px;
+      border-radius: 4px;
       border: 1px solid var(--accent);
       opacity: 0;
       pointer-events: none;
@@ -276,6 +290,22 @@
       border-radius: 4px;
       font-family: monospace;
       font-weight: bold;
+    }
+
+    .ext-link {
+      display: inline-block;
+      margin-top: 1rem;
+      color: #000;
+      background: var(--accent);
+      padding: 0.5rem 1rem;
+      text-decoration: none;
+      font-weight: bold;
+      border-radius: 4px;
+      font-size: 0.85rem;
+    }
+
+    .ext-link:hover {
+      background: var(--accent-hover);
     }
 
     .weapons-grid {
@@ -528,16 +558,23 @@
   </main>
 
   <footer>
-    PUBG Tactical Hub • Guía comunitaria actualizada a Diciembre 2026 • Versión Offline Autónoma.
+    PUBG Tactical Hub • Guía comunitaria actualizada a Diciembre 2026 • Guardá este archivo HTML para usarlo offline durante tus partidas.
   </footer>
 
   <script>
+    // =========================================================================
+    // CONFIGURACIÓN DE MAPAS E IMÁGENES
+    // Reemplazá la ruta en "mapImage" por la imagen que subas a tu repositorio
+    // Ejemplo: "img/erangel.jpg" o una URL directa.
+    // =========================================================================
     const mapsData = {
       erangel: {
         name: "Erangel (8x8)",
+        mapImage: "img/erangel.jpg", // <-- REEMPLAZAR AQUÍ POR TU IMAGEN DE ERANGEL
         keyType: "Llave de Sótano Secreto (Secret Basement Key)",
         howToEnter: "Aparece aleatoriamente en el suelo o rompiendo vasijas brillantes. Buscá casetas pequeñas con tablas de madera marcadas con una 'X' roja en el piso: rompelas disparando o con granadas y bajá la escalera.",
         loot: "Casco y Chaleco Nv. 3, armas de Drop (AWM, Groza, Mk14), Kit de Respuesta Crítica y globo de extracción.",
+        externalUrl: "https://pubgsecretroom.com/",
         spots: [
           { name: "Norte de Georgopol (Bosque)", grid: "B2", x: 22, y: 24 },
           { name: "Este de Severny", grid: "E1", x: 58, y: 14 },
@@ -552,9 +589,11 @@
       },
       miramar: {
         name: "Miramar (8x8)",
+        mapImage: "img/miramar.jpg", // <-- REEMPLAZAR AQUÍ POR TU IMAGEN DE MIRAMAR
         keyType: "Llave de Cámara Secreta (Secret Room Key)",
         howToEnter: "Agregadas en 2026: se encuentran dentro de las minas de carbón abandonadas. Debés destruir la barrera marcada en la entrada de la mina y luego abrir la puerta blindada con la llave.",
         loot: "Equipamiento Nivel 3 completo, rifles de francotirador de alto calibre, miras 8x y botiquines.",
+        externalUrl: "https://pubgmap.top/map",
         spots: [
           { name: "Mina Norte de Alcantara", grid: "B2", x: 18, y: 20 },
           { name: "Mina Oeste de La Cobreria", grid: "C2", x: 32, y: 22 },
@@ -568,9 +607,11 @@
       },
       taego: {
         name: "Taego (8x8)",
+        mapImage: "img/taego.jpg", // <-- REEMPLAZAR AQUÍ POR TU IMAGEN DE TAEGO
         keyType: "Llave Secreta (Secret Key)",
         howToEnter: "Existen alrededor de 14 salas fijas. Se reconocen fácilmente por ser edificios bajos con techo de chapa azul cubierto por una gran lona blanca.",
         loot: "Armas de caja de suministros (Crate weapons), múltiples desfibriladores (AED), miras 6x/8x y paracaídas de emergencia.",
+        externalUrl: "https://pubgsecretroom.com/",
         spots: [
           { name: "Norte de Haepo", grid: "B2", x: 20, y: 18 },
           { name: "Noroeste de Go Dok", grid: "D1", x: 45, y: 15 },
@@ -585,9 +626,11 @@
       },
       vikendi: {
         name: "Vikendi (8x8)",
+        mapImage: "img/vikendi.jpg", // <-- REEMPLAZAR AQUÍ POR TU IMAGEN DE VIKENDI
         keyType: "Tarjeta de Seguridad (Security Keycard) + Palanca (Crowbar)",
         howToEnter: "1) Salas de Seguridad: requieren Tarjeta Azul (se consiguen fácil en cajas amarillas dentro de los Lab Camps). 2) Cuevas de Osos: hay que matar o esquivar a los osos. 3) Edificios cerrados: se abren con Palanca.",
         loot: "Cajas de suministros dentro de Cuevas de Osos, equipo Nv. 3, miras térmicas/8x y Kits de Respuesta Crítica.",
+        externalUrl: "https://pubgsecretroom.com/",
         spots: [
           { name: "Cueva de Oso Norte (Kranik)", grid: "D1", x: 46, y: 15 },
           { name: "Sala Seguridad Dinoland", grid: "C4", x: 35, y: 45 },
@@ -600,9 +643,11 @@
       },
       deston: {
         name: "Deston (8x8)",
+        mapImage: "img/deston.jpg", // <-- REEMPLAZAR AQUÍ POR TU IMAGEN DE DESTON
         keyType: "Tarjeta de Seguridad (Security Keycard)",
         howToEnter: "Las tarjetas aparecen como loot común en edificios. Se usan en puertas de seguridad azules ubicadas en rascacielos de Ripton, puestos policiales y torres de antenas.",
         loot: "Armas de Drop, trajes Ghillie, equipo Nivel 3 y drones/equipamiento táctico.",
+        externalUrl: "https://pubgsecretroom.com/",
         spots: [
           { name: "Rascacielos Centro Ripton", grid: "F2", x: 72, y: 22 },
           { name: "Torre Norte (El Koro)", grid: "C2", x: 32, y: 24 },
@@ -614,9 +659,11 @@
       },
       rondo: {
         name: "Rondo (8x8)",
+        mapImage: "img/rondo.jpg", // <-- REEMPLAZAR AQUÍ POR TU IMAGEN DE RONDO
         keyType: "Llave de Sala Secreta (Secret Room Key)",
         howToEnter: "Al usar la llave en una de las puertas de la sala secreta, se desbloquean simultáneamente las 4 puertas del recinto. También podés conseguir lingotes de oro para los Mercados.",
         loot: "Botín Nivel 3, armas especiales, lingotes de oro y suministros médicos avanzados.",
+        externalUrl: "https://pubgsecretroom.com/",
         spots: [
           { name: "Norte de Jadena City", grid: "F2", x: 72, y: 20 },
           { name: "Oeste de Stadium", grid: "C2", x: 30, y: 24 },
@@ -656,6 +703,14 @@
       const canvas = document.getElementById('radar-canvas');
       canvas.innerHTML = '';
 
+      // Aplica la imagen de fondo configurada en mapImage
+      canvas.style.backgroundImage = `url('${data.mapImage}')`;
+
+      // Capa de cuadrícula 8x8 encima de la imagen
+      const gridOverlay = document.createElement('div');
+      gridOverlay.className = 'radar-grid-overlay';
+      canvas.appendChild(gridOverlay);
+
       const cols = ['A','B','C','D','E','F','G','H'];
       cols.forEach((letter, i) => {
         const lbl = document.createElement('span');
@@ -686,6 +741,7 @@
         <ul class="coord-list">
           ${data.spots.map(s => `<li><span>${s.name}</span> <span class="grid-tag">Cuadrante ${s.grid}</span></li>`).join('')}
         </ul>
+        <a href="${data.externalUrl}" target="_blank" rel="noopener" class="ext-link">🔍 Ver Mapa Satelital Interactivo Completo</a>
       `;
     }
 
